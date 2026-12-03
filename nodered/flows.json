@@ -1,0 +1,57 @@
+[
+  {
+    "id": "tab1",
+    "type": "tab",
+    "label": "API K235480106039",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "in1",
+    "type": "http in",
+    "z": "tab1",
+    "name": "",
+    "url": "/api/tacke",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "fn1"
+      ]
+    ]
+  },
+  {
+    "id": "fn1",
+    "type": "function",
+    "z": "tab1",
+    "name": "Xu ly du lieu",
+    "func": "const all = [\n  {name: \"Trần Tùng Lâm\", money: 500000},\n  {name: \"Cốp\", money: 123},\n  {name: \"David\", money: 456},\n  {name: \"Lan\", money: 7890},\n  {name: \"Minh\", money: 25000}\n];\n// Thuật toán: lọc theo ?min=, sắp xếp giảm dần theo money, tính tổng và trung bình\nconst min = Number(msg.req.query.min) || 0;\nconst dssv = all.filter(s => s.money >= min).sort((a, b) => b.money - a.money);\nconst tong = dssv.reduce((t, s) => t + s.money, 0);\nmsg.payload = {\n  ok: 1,\n  msg: \"thành công\",\n  dssv: dssv,\n  tong: tong,\n  trungbinh: dssv.length ? Math.round(tong / dssv.length) : 0\n};\nmsg.headers = {\"Content-Type\": \"application/json; charset=utf-8\"};\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 100,
+    "wires": [
+      [
+        "out1"
+      ]
+    ]
+  },
+  {
+    "id": "out1",
+    "type": "http response",
+    "z": "tab1",
+    "name": "",
+    "statusCode": "200",
+    "headers": {},
+    "x": 530,
+    "y": 100,
+    "wires": []
+  }
+]

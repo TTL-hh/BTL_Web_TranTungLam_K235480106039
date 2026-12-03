@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BTL Web - Website 2</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;line-height:1.6}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:8px;text-align:left}th{background:#f0f0f0}input,button{padding:6px 10px;margin-right:6px}#st{color:#555}</style></head>
+<body><h1>Bài tập lớn - Website 2 (Bài tập 2: API Node-RED)</h1><ul><li>Họ và tên: <b>Trần Tùng Lâm</b></li><li>Mã sinh viên: <b>K235480106039</b></li><li>Lớp: <b>K59-KTP-K01</b></li><li>Học phần: <b>Lập trình Web</b></li></ul>
+<h2>Danh sách sinh viên</h2>
+<p>Lọc theo số tiền tối thiểu: <input id="min" type="number" value="0"><button onclick="load()">Tải dữ liệu</button></p>
+<p id="st"></p>
+<table><thead><tr><th>#</th><th>Tên</th><th>Số tiền</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="sum"></p>
+<script>
+async function load(){
+  const st=document.getElementById('st'), rows=document.getElementById('rows');
+  st.textContent='Đang tải...'; rows.innerHTML='';
+  try{
+    const min=document.getElementById('min').value||0;
+    const res=await fetch('/api/tacke?min='+encodeURIComponent(min));
+    const d=await res.json();
+    st.textContent='ok='+d.ok+' | '+d.msg;
+    d.dssv.forEach((s,i)=>{
+      const tr=document.createElement('tr');
+      [i+1,s.name,s.money.toLocaleString('vi-VN')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+      rows.appendChild(tr);
+    });
+    document.getElementById('sum').textContent='Tổng: '+d.tong.toLocaleString('vi-VN')+' | Trung bình: '+d.trungbinh.toLocaleString('vi-VN');
+  }catch(e){st.textContent='Lỗi gọi API: '+e.message}
+}
+load();
+</script></body></html>

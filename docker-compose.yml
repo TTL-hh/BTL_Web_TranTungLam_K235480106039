@@ -1,0 +1,46 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_k235480106039
+    restart: unless-stopped
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/site1:/usr/share/nginx/site1:ro
+      - ./nginx/site2:/usr/share/nginx/site2:ro
+    depends_on: [nodered]
+
+  nodered:
+    image: nodered/node-red:latest
+    container_name: nodered_k235480106039
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    volumes:
+      - ./nodered:/data
+
+  mariadb:
+    image: mariadb:11
+    container_name: mariadb_k235480106039
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin_k235480106039
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mariadb
+    depends_on: [mariadb]
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared_k235480106039
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CF_TUNNEL_TOKEN}
+    depends_on: [nginx]
+
+volumes:
+  mariadb_data:
